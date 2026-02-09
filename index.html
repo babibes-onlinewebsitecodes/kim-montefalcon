@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Valentine’s Day Kim!</title>
+<style>
+/* ================= BASE RESET ================= */
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  height:100vh;
+  background: radial-gradient(circle at bottom, #ffccd5, #ff99aa);
+  font-family:"Segoe UI", sans-serif;
+  color:#fff;
+  overflow:hidden;
+}
+
+/* ================= HEADER ================= */
+.header {
+  position:absolute;
+  top:8%;
+  width:100%;
+  text-align:center;
+  z-index:10;
+}
+.header h1 { font-size:36px; text-shadow:0 0 20px #ff4d6d; color:#ff1a4d; }
+.header p { margin-top:12px; font-size:20px; color:#ff1a4d; }
+
+/* ================= VALENTINE TEXT ================= */
+.valentine-text {
+  position:absolute;
+  top:40%;
+  width:100%;
+  text-align:center;
+  font-size:28px;
+  z-index:12;
+  text-shadow: 0 0 15px #ff4d6d;
+  color:#fff;
+}
+
+/* ================= BUTTONS ================= */
+.buttons {
+  position:absolute;
+  top:50%;
+  width:100%;
+  text-align:center;
+  z-index:15;
+}
+.buttons button {
+  padding:12px 34px;
+  margin:0 10px;
+  font-size:18px;
+  border-radius:30px;
+  border:none;
+  cursor:pointer;
+  transition:0.3s;
+  box-shadow: 0 0 10px #ff4d6d;
+}
+#yesBtn { background:#ff4d6d; color:white; }
+#noBtn { background:#444; color:white; }
+.buttons button:hover { transform:scale(1.1); }
+
+/* ================= POPUP ================= */
+.popup {
+  position: fixed;
+  inset:0;
+  background: rgba(255, 77, 109, 0.85);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  opacity:0;
+  pointer-events:none;
+  transition:0.4s;
+  z-index:20;
+}
+.popup.show { opacity:1; pointer-events:auto; }
+.popup-box {
+  background:#fff0f5;
+  padding:30px;
+  border-radius:20px;
+  text-align:left;
+  max-height:80%;
+  overflow-y:auto;
+  box-shadow:0 0 40px #ff4d6d;
+  border: 3px solid #ff1a4d;
+}
+.popup-box h2 { text-align:center; margin-bottom:15px; color:#ff1a4d; }
+.popup-box p { white-space:pre-wrap; line-height:1.5; color:#66001a; }
+
+/* ================= FLOWERS ================= */
+.flowers {
+  position:absolute;
+  bottom:0;
+  width:100%;
+  height:60%;
+  display:flex;
+  justify-content:space-evenly;
+  align-items:flex-end;
+  z-index:5;
+}
+.flower { position:relative; }
+
+/* STEM */
+.stem {
+  width:5px;
+  height:0;
+  background: linear-gradient(to top,#0b5d4b,#00ff99);
+  border-radius:10px;
+  animation:growStem 3s forwards;
+  position:relative;
+  z-index:2;
+}
+
+/* LEAVES */
+.leaf {
+  position:absolute;
+  width:12px;
+  height:25px;
+  background:#0b5d4b;
+  border-radius:50% 50% 0 50%;
+  transform-origin: bottom center;
+  z-index:1;
+}
+.leaf.left { left:-10px; transform: rotate(-30deg); }
+.leaf.right { right:-10px; transform: rotate(30deg); }
+
+/* BLOOM */
+.bloom {
+  position:absolute;
+  top:-40px;
+  left:-18px;
+  width:40px;
+  height:40px;
+  transform:scale(0);
+  animation:bloom 2s forwards 3s;
+}
+.petal {
+  position:absolute;
+  width:26px;
+  height:40px;
+  background:#ff4d6d;
+  border-radius:50%;
+}
+.p1 { top:-10px; left:7px; }
+.p2 { bottom:-10px; left:7px; }
+.p3 { left:-10px; top:7px; transform: rotate(90deg); }
+.p4 { right:-10px; top:7px; transform: rotate(90deg); }
+.center {
+  position:absolute;
+  width:10px;
+  height:10px;
+  background:#ff99cc;
+  border-radius:50%;
+  top:15px;
+  left:15px;
+  box-shadow:0 0 15px #ff4d6d;
+}
+
+/* ================= GRASS ================= */
+.grass {
+  position:absolute;
+  bottom:0;
+  width:100%;
+  height:40px;
+  background: linear-gradient(to top, #0b5d4b 0%, #00ff99 100%);
+  z-index:4;
+  border-top-left-radius:50% 20px;
+  border-top-right-radius:50% 20px;
+}
+
+/* ================= FLYING HEARTS ================= */
+.heart {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  background: #ff1a4d;
+  transform: rotate(-45deg);
+  border-radius: 0 0 10px 10px;
+  animation: flyHeart linear infinite;
+  z-index:3;
+}
+.heart:before,
+.heart:after {
+  content: "";
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  background: #ff1a4d;
+  border-radius: 50%;
+}
+.heart:before { top: -10px; left: 0; }
+.heart:after { left: 10px; top: 0; }
+
+/* Flying hearts animation in all directions */
+@keyframes flyHeart {
+  0% { transform: translate(0,0) rotate(-45deg) scale(1); opacity: 1; }
+  25% { transform: translate(var(--x1,10px), var(--y1,-100px)) rotate(10deg) scale(1.1); opacity: 0.9; }
+  50% { transform: translate(var(--x2,-10px), var(--y2,-200px)) rotate(-10deg) scale(1); opacity: 0.7; }
+  75% { transform: translate(var(--x3,15px), var(--y3,-300px)) rotate(15deg) scale(1.1); opacity: 0.5; }
+  100% { transform: translate(var(--x4,-5px), var(--y4,-400px)) rotate(-15deg) scale(0.8); opacity: 0; }
+}
+
+/* ================= SPARKLES ================= */
+.sparkle {
+  position:absolute;
+  bottom:0;
+  width:4px;
+  height:4px;
+  background:#fff;
+  border-radius:50%;
+  animation:floatUp linear infinite;
+}
+
+/* ================= ANIMATIONS ================= */
+@keyframes growStem { to { height:220px; } }
+@keyframes bloom { to { transform:scale(1); } }
+@keyframes floatUp { 0% { transform:translateY(0); opacity:1; } 100% { transform:translateY(-600px) rotate(360deg); opacity:0; } }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <h1>Happy Valentine’s Kim!</h1>
+  <p>Click the button below to see your surprise!</p>
+</div>
+
+<!-- VALENTINE TEXT -->
+<div class="valentine-text">Can you be my Valentine’s date?</div>
+
+<!-- BUTTONS -->
+<div class="buttons">
+  <button id="yesBtn">Yes</button>
+  <button id="noBtn">No</button>
+</div>
+
+<!-- POPUP -->
+<div class="popup" id="popup">
+  <div class="popup-box">
+    <h2>💌 Happy Hearts Day Kim 💌</h2>
+    <p id="popupContent"></p>
+    <button id="closeBtn">Close</button>
+  </div>
+</div>
+
+<!-- FLOWERS -->
+<div class="flowers" id="flowers"></div>
+
+<!-- GRASS -->
+<div class="grass"></div>
+
+<script>
+// ================= FLOWERS =================
+const flowersContainer = document.getElementById("flowers");
+for(let i=0;i<5;i++){
+  const plant = document.createElement("div");
+  plant.className = "flower";
+  plant.innerHTML = `
+    <div class="stem">
+      <div class="leaf left"></div>
+      <div class="leaf right"></div>
+    </div>
+    <div class="bloom">
+      <div class="petal p1"></div>
+      <div class="petal p2"></div>
+      <div class="petal p3"></div>
+      <div class="petal p4"></div>
+      <div class="center"></div>
+    </div>
+  `;
+  flowersContainer.appendChild(plant);
+}
+
+// ================= SPARKLES =================
+for(let i=0;i<30;i++){
+  const sparkle = document.createElement("div");
+  sparkle.className="sparkle";
+  sparkle.style.left = Math.random()*100 + "%";
+  sparkle.style.animationDelay = Math.random()*5 + "s";
+  sparkle.style.animationDuration = 3 + Math.random()*3 + "s";
+  document.body.appendChild(sparkle);
+}
+
+
+
+// ================= POPUP =================
+const popup = document.getElementById("popup");
+const yesBtn = document.getElementById("yesBtn");
+const noBtn = document.getElementById("noBtn");
+const closeBtn = document.getElementById("closeBtn");
+const popupContent = document.getElementById("popupContent");
+
+// Full message
+const message = `Hello Kim! Happy Valentines! sana mabasa mo lahat ng to kasi almost 1 month ko din pinag-isipan ang mga dapat kong sabihin sa message na to, idinaan ko na lang sa codings HAHAHAHAHAHHAAHA mahaba haba to sana wag ka tamadin magbasa AHAHHAHAHAHAHAHA.
+
+So eto First of all I want to Introduce myself muna para may idea ka kung sino ba ako wag ka sana mabibigla kung sino tong oat na to na nagbigay sayo ng flowers HAHAHAHAHAHAAHAHAH, I'm Bobby Best, pinsan ako ng bff mong si shemi and i think meron ka nang idea kung sino tong makulit na babibes na to.
+
+Firsttime kita mameet in person nung sa 7/11 pero nahihiya ako iapproach ko tumiklop talaga ako non HAHAHAHAHAHAHAHAHHAHA sana magkaron tayo ng freetime together para magkaron ng bonding and to know each other more deeply bossing.
+
+Pero pano ko ba sasabihin kung bakit ako interesado sayo nakakakaba naman kasi sabihin baka after nitong message ko e hindi na maulit tong pagkakataon na to para mareach out ka HAHAHHAAHAHAHAHAHA pero sige game na eto na ang tunay na dahilan kung bat gusto ko din magkaron ng message sayo.
+
+Nakakahiya man pero iistraight to the point ko nang gusto kitang mas makilala ng sobra at aaminin kong bet kita based on your personality na nakukwento sakin ni shemi tsaka nalaman ko kasi story mo dyan sa iyong bf kung gano kagago at katarantado si boy halos lahat ng story mo nalaman ko dahil kay shemi and you dont deserve the way he treated you.
+
+Lagi ka naming napapagkwentuhan kaya lalo akong naging interesado sa'yo and its hard to believe na nainlove ako sa taong hindi ko pa naman kilala ng sobra at di ko pa din naman nakakasama ng personal pero bat ganto ako naattach sayo.
+
+Oo nakita kita firsttime sa 7/11 at yun ang lalo nagpaattach sakin pero di ko alam if enough answer ba yon para magkaron ako ng nararamdaman sayo, even myself asking bat nga ba kita nagustuhan.
+
+Siguro dahil na nga din sa kwento sakin ng pinsan kong ulaga na mabait kang tao and napakarare sa babae yung kagaya mong nag titiis sa lalaking ganan na hindi mo naman dapat kelangang gawin magstay sa taong di ka vinavalidate, wag mo bababaan ang standard mo dahil lang sa lalaki na yan ha.
+
+Sana lang magkaron ka na ng lakas ng loob para makawala ka na dyan sa guy mo. Wag ka masyado magpakamartir at wag mo uubusin ang sarili mo naikwento rin sakin na nag iipon ka lang ng lakas ng loob at perfect timing para iwan mo na si guy kasi nga hindi maganda yung takbo ng RS nyo.
+
+Magfocus ka muna sa ngayon sa sarili mo, hindi ko hinihiling na magbreak kayo ha hindi dahil sa bet kta or dahil sa gusto kong mapunta ka sakin di naman ako ganon kadesperado sa love kasi kaya ko naman antayin ka.
+
+Nasasaktan lang ako at naaawa sayo nung narinig ko yung story mo about dyan sa guy may mga time daw kasi na pag nagkukwento kayo ni shemi nanliligid na yung luha mo sa mata.
+
+Kaya parang minsan naiisip ko na gusto na kita kunin dyan sa guy e HAHAHAHAHAHAHAHAH as in ganon isip ko kasi di mo naman deserve yung ginagawa nya sayo na hindi nya kayang suklian, sasakalin ko yan e.
+
+Sana maging okay ka na at pag may freetime ka, sabihan mo lang ako at akoy nag aantay lang na maging free ka HAHAHAHAHAHAHHAHAHA.
+
+Ewan ko ba kung bakit nagkaron ako ng sobrang interes sayo kahit alam kong may bf ka pa ngayon HAHAHAHAHAHAHAHAHAHAHA hindi naman siguro masamang mag admire ng isang babaeng nasa RS pa.
+
+Pero yun nga kaya siguro ganto ako dahil na din sa personality mo lalo na yung pagiging family oriented mo daw and sa pinagdadaanan mo ngayon kaya naattach ako ng ganto sayo.
+
+Parang gusto ko na itrato ka ng deserve mo hindi kagaya ng nangyayari sayo ngayon, sobrang willing ako na mapasakin ka even we doesnt know each other hehe ganon ako magkagusto sa isang tao e nagtatake ng risk kesa naman mamiss yung gantong opportunities e minsan lang ako makatagpo ng ganan ka unique na babae.
+
+And if you ask me na kung willing ako magwait sayo hanggang sa mawala kayo or matapos na yung sa inyo, hanggang sa maging okay ka na, hanggang sa makarecover ka na at hanggang sa maging fully healed ka na? I'm 100% willing to wait for you kim.
+
+Kung worth it naman antayin yung ganang tipo ng babae bakit naman ako magdadalawang isip na mag antay sayo.
+
+And kung natatakot ka na baka akoy maghanap ng iba habang ineexpect mo na nag aantay ako sayo, tanungin mo na lang yung pinsan kong si shemi kung pano ba talaga ako magmahal para mas magkaron ka ng peace of mind.
+
+Andito lang ako, always admiring you and praying to be with you someday.
+
+Having some dates when were both have freetime, bonding, simba tayo together later ha every sunday, lamon together, i can't wait to experience that kind of bond with genuine and pure love with you.
+
+Ngayon pa nga lang naiimagine ko na yang mga bagay na yan e kinikilig nako HAAHAHAHHAAHAHHAHAHAHA cant wait to treat you better na din talaga boss.
+
+Hanggang dito na lang muna, saka ko na dudugtungan kapag ready kanang simulan ang bawat araw mo na meron kang ako or kapag ready ka nang magbukas ang puso mo ulit para sumubok sa pag ibig.
+
+At sa pagsubok mo ulit umibig hinding hindi kita bibiguin 🫶 i will treat you the way you deserveeee 🥰
+
+Mag iingat ka palagi and reach me out if you need someone na magiging crying shoulder mo.
+
+Im just waiting for you Kimy.
+
+Happy Valentines sana nabuo ko yung valentines mo dito sa binigay kong gift sayo.
+
+Loveyahhhh 🫶`;
+
+// Show popup on Yes
+yesBtn.addEventListener("click",()=>{
+  popupContent.textContent = message;
+  popup.classList.add("show");
+});
+
+// Close popup
+closeBtn.addEventListener("click",()=>{
+  popup.classList.remove("show");
+});
+
+// No button runs away
+noBtn.addEventListener("mouseover",()=>{
+  const x = Math.random()*(window.innerWidth - 120);
+  const y = Math.random()*(window.innerHeight - 60);
+  noBtn.style.position="absolute";
+  noBtn.style.left = x+"px";
+  noBtn.style.top = y+"px";
+});
+</script>
+<script>
+// ================= FLYING HEARTS ALL OVER =================
+for (let i = 0; i < 80; i++) {
+  const heart = document.createElement("div");
+  heart.className = "heart";
+
+  // Random position anywhere
+  heart.style.left = Math.random() * 100 + "vw";
+  heart.style.top = Math.random() * 100 + "vh";
+
+  // Random size
+  const size = 10 + Math.random() * 20;
+  heart.style.width = size + "px";
+  heart.style.height = size + "px";
+
+  // Random animation timing
+  heart.style.animationDuration = 4 + Math.random() * 6 + "s";
+  heart.style.animationDelay = Math.random() * 5 + "s";
+
+  // Random directions
+  heart.style.setProperty("--x1", (Math.random() * 200 - 100) + "px");
+  heart.style.setProperty("--x2", (Math.random() * 200 - 100) + "px");
+  heart.style.setProperty("--x3", (Math.random() * 200 - 100) + "px");
+  heart.style.setProperty("--x4", (Math.random() * 200 - 100) + "px");
+
+  heart.style.setProperty("--y1", (-50 - Math.random() * 100) + "px");
+  heart.style.setProperty("--y2", (-150 - Math.random() * 100) + "px");
+  heart.style.setProperty("--y3", (-250 - Math.random() * 100) + "px");
+  heart.style.setProperty("--y4", (-350 - Math.random() * 100) + "px");
+
+  document.body.appendChild(heart);
+}
+</script>
+
+</body>
+</html>
+
